@@ -990,7 +990,12 @@
   };
   const getField = (node, keys) => keys.reduce((n, k) => (n === undefined ? undefined : childByKey(n, String(k))), node);
   const fieldLabel = (keys) => (keys && keys.length ? keys.join('.') : '(value)');
-  const listLabel = (path) => (path === ROOT_LIST ? 'Whole response' : path === '$' ? 'Root list' : path.replace(/^\$\.?/, '').replace(/^\[\*\]\.?/, 'each item › ').replace(/\[\*\]\.?/g, ' › '));
+  const listLabel = (path) => {
+    if (path === ROOT_LIST) return 'Whole response';
+    if (path === '$') return 'Root list';
+    const l = path.replace(/^\$\.?/, '').replace(/^(\[\*\])+\.?/, 'each item › ').replace(/(\[\*\])+\.?/g, ' › ');
+    return l.endsWith(' › ') ? `${l}each item` : l;
+  };
 
   function listItems(root, path) {
     if (path === ROOT_LIST) return [root];
@@ -1008,17 +1013,7 @@
     };
     walk(root, [], 0);
     for (const l of out) l.count = listItems(root, l.path).length;
-    const lists = out.filter((l) => l.count > 0 || l.path === '$');
-    if (root.t === 'obj') lists.push({ path: ROOT_LIST, count: 1 });
-    return lists;
-  }
-  function defaultList(lists) {
-    if (!lists.length) return ROOT_LIST;
-    const real = lists.filter((l) => l.path !== ROOT_LIST);
-    if (!real.length) return ROOT_LIST;
-    // prefer top-level lists (not nested inside other lists), then the biggest one
-    const top = real.filter((l) => !l.path.includes('[*]'));
-    return (top.length ? top : real).reduce((a, b) => (b.count > a.count ? b : a)).path;
+    return [{ path: ROOT_LIST, count: 1 }, ...out.filter((l) => l.count > 0 || l.path === '$')];
   }
   function fieldsOf(items) {
     const map = new Map();
@@ -1429,7 +1424,7 @@
         panel.append(h('div', { class: 'fp-row' }, h('div', { class: 'hint' }, "This response isn't valid JSON, so it can't be filtered.")));
       } else {
         const lists = res._lists || (res._lists = findLists(root));
-        if (!fr.simple || !fr.simple.list) fr.simple = { list: defaultList(lists), conds: [], match: 'all', show: [] };
+        if (!fr.simple || !fr.simple.list) fr.simple = { list: ROOT_LIST, conds: [], match: 'all', show: [] };
         const sf = fr.simple;
         sf.conds = sf.conds || []; sf.show = sf.show || [];
         const fid = (k) => JSON.stringify(k || []);
@@ -1441,10 +1436,10 @@
         const refresh = () => { persist(); clearTimeout(t); t = setTimeout(fillViewer, 120); };
         const rebuild = () => { persist(); renderResponse(); };
 
-        // List
+        // List — "Whole response" by default; picking a list shows only that list
         panel.append(h('div', { class: 'fp-row' }, h('label', {}, 'List'),
           h('select', {
-            class: 'sel fp-sel', title: 'Which list in the response to filter',
+            class: 'sel fp-sel', title: 'Which part of the response to show and filter',
             onchange: (e) => { fr.simple = { list: e.target.value, conds: [], match: 'all', show: [] }; rebuild(); },
           }, ...listOpts.map((l) => h('option', { value: l.path, selected: l.path === sf.list },
             l.path === ROOT_LIST ? 'Whole response' : `${listLabel(l.path)}  (${l.count} ${l.count === 1 ? 'item' : 'items'})`)))));
@@ -1581,7 +1576,8 @@
               const sf = fr.simple;
               const activeConds = (sf.conds || []).filter((c) => c.op && (NO_VALUE_OPS.has(c.op) || String(c.value ?? '').trim() !== ''));
               // nothing chosen yet → keep showing the whole response
-              if (activeConds.length || (sf.show || []).length) {
+              // "Whole response" with no condition or field chosen = nothing to filter
+              if (sf.list !== ROOT_LIST || activeConds.length || (sf.show || []).length) {
                 const out = runSimple(root, sf);
                 results = out.results;
                 filterStatus.textContent = `${out.results.length} of ${out.total} ${out.total === 1 ? 'item' : 'items'}`;
