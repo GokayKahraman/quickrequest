@@ -599,7 +599,7 @@ mark.hit.cur span, mark.hit.cur * { color: #1c1c1c; }
 
 /* inputs */
 .url-group, .inp, .sel, .sb-search input, .code-editor, .res-bar2, .fp-path {
-  background: var(--bg-2); border-color: var(--border-2);
+  background-color: var(--bg-2); border-color: var(--border-2); /* background-color only: keeps the select arrow image */
 }
 .url-input { font-family: var(--mono); font-size: 12.5px; }
 .url-group:focus-within, .inp:focus, .sel:focus, .res-bar2:focus-within, .fp-path:focus-within, .sb-search input:focus {
