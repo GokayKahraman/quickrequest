@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickRequest</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1016'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='40' fill='%23e5484d'>Q</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="./" title="QuickRequest"><span class="b1">QUICK</span><span class="b2">REQUEST</span></a>
+    <span class="appbar-sep"></span>
+    <span class="tagline">no account · your data stays in your browser</span>
+  </header>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-tabs">
+        <button data-sb="saved" class="active">Saved</button>
+        <button data-sb="history">History</button>
+      </div>
+      <div class="sb-search"><input id="sbSearch" placeholder="Search" /></div>
+      <div class="sb-list" id="sbList"></div>
+      <div class="sb-foot">
+        <button id="exportBtn" class="link-btn" title="Download your data as a JSON file">Export</button>
+        <button id="importBtn" class="link-btn" title="Load data from a JSON file">Import</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden />
+        <button id="sbClear" class="link-btn" style="margin-left:auto">Clear history</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <button id="toggleSidebar" class="icon-btn" title="Toggle sidebar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M5.5 2.5v11"/></svg>
+        </button>
+        <div class="tabs" id="tabs"></div>
+        <button id="newTab" class="icon-btn" title="New tab">
+          <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.4"><path d="M7 1v12M1 7h12"/></svg>
+        </button>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="req-head">
+        <div class="req-title">
+          <span class="http-badge">HTTP</span>
+          <span id="reqName" class="req-name" contenteditable="true" spellcheck="false" title="Click to rename">Untitled Request</span>
+        </div>
+        <div class="req-actions">
+          <button id="saveBtn" class="ghost-btn" title="Save (Ctrl/⌘+S)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 2.5h9l2 2v9h-11z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg>
+            Save
+          </button>
+          <button id="codeBtn" class="outline-btn" title="Code snippet (cURL)">&lt;/&gt;</button>
+          <button id="shareBtn" class="outline-btn" title="Copy shareable link">
+            Share
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13A2.5 2.5 0 014 9.5L5.5 8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="urlbar">
+        <div class="url-group">
+          <select id="method" class="method-select">
+            <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option>
+            <option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+          </select>
+          <input id="url" class="url-input" placeholder="Enter URL or paste cURL" spellcheck="false" autocomplete="off" />
+        </div>
+        <button id="sendBtn" class="send-btn">Send</button>
+      </div>
+
+      <nav class="req-tabs" id="reqTabs">
+        <button data-tab="params">Params<span class="count" data-count="params"></span></button>
+        <button data-tab="auth">Authorization</button>
+        <button data-tab="headers">Headers<span class="count" data-count="headers"></span></button>
+        <button data-tab="body">Body</button>
+        <button data-tab="settings">Settings</button>
+      </nav>
+
+      <section class="req-pane" id="reqPane"></section>
+
+      <div class="splitter" id="splitter"></div>
+
+      <section class="res-pane" id="resPane">
+        <div class="res-bar">
+          <div class="res-left">
+            <span class="res-title">Response</span>
+            <button id="historyBtn" class="ghost-btn small">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 8a5.5 5.5 0 105.5-5.5A5.6 5.6 0 003.5 5"/><path d="M2.5 2.5V5h2.5M8 5v3l2 1.5"/></svg>
+              History
+            </button>
+          </div>
+          <div class="res-meta" id="resMeta"></div>
+        </div>
+        <div class="res-body" id="resBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="modal" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

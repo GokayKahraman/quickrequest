@@ -1,0 +1,13 @@
+{
+  "name": "quickrequest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight, account-free API client (Postman-style) for Vercel.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
